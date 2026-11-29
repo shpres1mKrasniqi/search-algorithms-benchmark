@@ -1,6 +1,6 @@
 import random
 
-from linear_search import linear_search
+from search_algorithms.linear_search import linear_search
 
 ITEMS = [4, 8, 15, 16, 23, 42]
 

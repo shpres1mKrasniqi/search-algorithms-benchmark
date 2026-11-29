@@ -11,10 +11,10 @@ import csv
 import statistics
 import time
 
-from binary_search import binary_search
-from linear_search import linear_search
-from prepare_data import (KG_SIZES, SYNTHETIC_SIZES, kg_data, load_entities,
-                          synthetic_data)
+from .binary_search import binary_search
+from .linear_search import linear_search
+from .prepare_data import (KG_SIZES, SYNTHETIC_SIZES, kg_data, load_entities,
+                           synthetic_data)
 
 RESULTS_CSV = "results/benchmark.csv"
 REPEATS = 5
@@ -93,6 +93,10 @@ def save(rows, path=RESULTS_CSV):
     print(f"\nSaved {len(rows)} rows to {path}")
 
 
-if __name__ == "__main__":
+def main():
     rows = run_synthetic() + run_kg()
     save(rows)
+
+
+if __name__ == "__main__":
+    main()
