@@ -34,16 +34,34 @@ def loops_for(algorithm, n):
     return max(1, 1_000_000 // n)
 
 
-def time_search(search, items, target, loops):
+def time_search(search, items, target, loops, repeats=REPEATS):
     """Return the median time of one search in milliseconds."""
     times = []
-    for _ in range(REPEATS):
+    for _ in range(repeats):
         start = time.perf_counter()
         for _ in range(loops):
             search(items, target)
         end = time.perf_counter()
         times.append((end - start) / loops)
     return statistics.median(times) * 1000
+
+
+def measure_live(items, target, repeats=5):
+    """Measure one synthetic or entity list for the interactive demo."""
+    results = {}
+    n = len(items)
+
+    for name, search in ALGORITHMS.items():
+        _, comparisons = search(items, target)
+        loops = 100_000 if name == "binary" else max(1, 1_000_000 // n)
+        time_ms = time_search(search, items, target, loops, repeats=repeats)
+        results[name] = {
+            "time_ms": time_ms,
+            "comparisons": comparisons,
+            "loops": loops,
+            "repeats": repeats,
+        }
+    return results
 
 
 def measure(dataset, n, items, target):

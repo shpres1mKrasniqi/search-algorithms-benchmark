@@ -18,6 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest"]
+demo = ["streamlit"]
 
 [project.scripts]
 search-demo = "search_algorithms.main:main"
@@ -27,6 +28,7 @@ search-kg = "search_algorithms.kg_loader:main"
 search-stardog-check = "search_algorithms.check_stardog_connection:main"
 search-prepare-data = "search_algorithms.prepare_data:main"
 search-plots = "search_algorithms.plot_results:main"
+search-app = "search_algorithms.app:run_app"
 
 [tool.setuptools]
 package-dir = {"" = "src"}
