@@ -70,7 +70,7 @@ def save_entities_csv(entities, path="data/entities.csv"):
     return path
 
 
-if __name__ == "__main__":
+def main():
     articles = load_articles()
     ner = build_ner_pipeline()
     entities = extract_entities(articles, ner)
@@ -80,3 +80,7 @@ if __name__ == "__main__":
     print(f"Saved entities to {output_path}")
     for name, entity_type in entities[:15]:
         print(f"{entity_type:4} {name}")
+
+
+if __name__ == "__main__":
+    main()

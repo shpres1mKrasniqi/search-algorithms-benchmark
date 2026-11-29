@@ -1,6 +1,10 @@
 import csv
 
-from ner_extract import extract_entities, filter_entities, save_entities_csv
+from search_algorithms.ner_extract import (
+    extract_entities,
+    filter_entities,
+    save_entities_csv,
+)
 
 
 def test_filter_entities_removes_duplicates_low_scores_and_short_names():

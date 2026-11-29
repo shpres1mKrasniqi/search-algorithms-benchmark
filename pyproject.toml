@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "search-algorithms-benchmark"
+version = "0.1.0"
+description = "Linear and binary search benchmark with NER and Stardog"
+requires-python = ">=3.12"
+dependencies = [
+    "matplotlib",
+    "python-dotenv",
+    "datasets",
+    "transformers",
+    "torch",
+    "pystardog",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+search-demo = "search_algorithms.main:main"
+search-benchmark = "search_algorithms.benchmark:main"
+search-ner = "search_algorithms.ner_extract:main"
+search-kg = "search_algorithms.kg_loader:main"
+search-stardog-check = "search_algorithms.check_stardog_connection:main"
+search-prepare-data = "search_algorithms.prepare_data:main"
+search-plots = "search_algorithms.plot_results:main"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]

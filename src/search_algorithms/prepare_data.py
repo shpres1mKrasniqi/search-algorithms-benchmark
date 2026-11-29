@@ -42,7 +42,7 @@ def kg_data(entities, n):
     return items, target
 
 
-if __name__ == "__main__":
+def main():
     for n in SYNTHETIC_SIZES:
         items, target = synthetic_data(n)
         print(f"synthetic n={n:>9,}  first={items[0]}  last={items[-1]}  target={target}")
@@ -57,3 +57,7 @@ if __name__ == "__main__":
             if n <= len(entities):
                 items, target = kg_data(entities, n)
                 print(f"kg n={n:>5}  first={items[0]!r}  last={items[-1]!r}")
+
+
+if __name__ == "__main__":
+    main()

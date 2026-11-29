@@ -1,7 +1,7 @@
 import math
 import random
 
-from binary_search import binary_search
+from search_algorithms.binary_search import binary_search
 
 ITEMS = [1, 3, 5, 7, 9, 11, 13]
 

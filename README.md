@@ -18,20 +18,23 @@ University project for Advanced Programming / Data Structures and Algorithms.
 9. [Team workflow](#team-workflow)
 10. [Troubleshooting](#troubleshooting)
 
+Detailed project, data-flow, and reporting documentation is available in
+[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md).
+
 ## Project status
 
 | Component | File | Status |
 |---|---|---|
-| Linear search (with `verbose`) | `linear_search.py` | Done |
-| Binary search (with `verbose`) | `binary_search.py` | Done |
+| Linear search (with `verbose`) | `src/search_algorithms/linear_search.py` | Done |
+| Binary search (with `verbose`) | `src/search_algorithms/binary_search.py` | Done |
 | Tests for both algorithms | `tests/` | Done (28 tests) |
-| Benchmark data preparation | `prepare_data.py` | Done |
-| Demo | `main.py` | Done |
-| Named Entity Recognition (Hugging Face) | `ner_extract.py` | Done |
-| Knowledge graph loading (Stardog) | `kg_loader.py` | Planned |
-| Synthetic benchmark | `benchmark.py` | Done |
-| Knowledge graph benchmark | `benchmark.py` | Planned |
-| Plots | `plot_results.py` | Planned |
+| Benchmark data preparation | `src/search_algorithms/prepare_data.py` | Done |
+| Demo | `src/search_algorithms/main.py` | Done |
+| Named Entity Recognition (Hugging Face) | `src/search_algorithms/ner_extract.py` | Done |
+| Knowledge graph loading (Stardog) | `src/search_algorithms/kg_loader.py` | Implemented, credential test pending |
+| Synthetic benchmark | `src/search_algorithms/benchmark.py` | Done |
+| Knowledge graph benchmark | `src/search_algorithms/benchmark.py` | Implemented, data pending |
+| Plots | `src/search_algorithms/plot_results.py` | Done |
 
 This table is updated whenever a component is merged.
 
@@ -66,6 +69,7 @@ Create a virtual environment and install the dependencies.
 py -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
+pip install -e .
 ```
 
 **macOS / Linux:**
@@ -74,6 +78,7 @@ pip install -r requirements.txt
 python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+pip install -e .
 ```
 
 You should see `(.venv)` at the start of your terminal prompt when the environment
@@ -99,7 +104,7 @@ Run commands from the project root, the folder containing `pytest.ini`.
 The demo shows a found and a not-found target for both algorithms:
 
 ```
-python main.py
+search-demo
 ```
 
 It enables `verbose=True`, so each step is printed in the terminal.
@@ -120,7 +125,7 @@ On Windows PowerShell:
 $env:NUM_ARTICLES="3"
 $env:CHUNK_SIZE="3"
 $env:BATCH_SIZE="3"
-python ner_extract.py
+search-ner
 ```
 
 This loads three AG News articles, runs the Hugging Face NER model, removes
@@ -141,7 +146,7 @@ Remove-Item Env:BATCH_SIZE
 Then run:
 
 ```
-python ner_extract.py
+search-ner
 ```
 
 The default is 500 articles, unless `.env` overrides it.
@@ -149,7 +154,7 @@ The default is 500 articles, unless `.env` overrides it.
 ### 5. Run the synthetic benchmark
 
 ```
-python benchmark.py
+search-benchmark
 ```
 
 This times both algorithms on the synthetic worst-case datasets and writes
@@ -177,14 +182,17 @@ that printing does not distort the benchmark timings.
 
 ```
 search-algorithms-benchmark/
-├── linear_search.py     Linear-search implementation
-├── binary_search.py     Binary-search implementation
-├── main.py              Algorithm demonstration
-├── prepare_data.py      Builds synthetic and knowledge-graph lists
-├── ner_extract.py       Loads AG News and extracts unique entities
-├── kg_loader.py         Stardog loading and SPARQL export
-├── benchmark.py         Timing and comparison measurements
-├── plot_results.py      Future benchmark plots
+├── src/
+│   └── search_algorithms/
+│       ├── linear_search.py     Linear-search implementation
+│       ├── binary_search.py     Binary-search implementation
+│       ├── main.py              Algorithm demonstration
+│       ├── prepare_data.py      Synthetic and KG benchmark lists
+│       ├── ner_extract.py       AG News and Hugging Face NER
+│       ├── kg_loader.py         Stardog loading and SPARQL export
+│       ├── benchmark.py         Timing and comparison measurements
+│       ├── plot_results.py      Benchmark plot generation
+│       └── check_stardog_connection.py
 ├── tests/               Algorithm and NER tests
 ├── data/                Extracted entity input
 ├── results/             Benchmark CSV and generated plots
@@ -215,7 +223,7 @@ columns `dataset, algorithm, n, time_ms, comparisons`.
 Stardog credentials must never be written in Python files or committed to Git.
 They will be read from environment variables or a local `.env` file, which is
 already listed in `.gitignore`. Exact variable names will be documented here when
-`kg_loader.py` is added.
+`search_algorithms.kg_loader` is implemented.
 
 ## Team workflow
 
@@ -263,7 +271,7 @@ which is ignored by Git.
    ```
 3. Test the connection:
    ```
-   python check_stardog_connection.py
+   search-stardog-check
    ```
    A result containing `'value': '0'` (an empty database) means it works.
 
@@ -277,7 +285,7 @@ extracts people (PER), organizations (ORG) and locations (LOC) with the pretrain
 (about 400 MB) and the dataset into the local Hugging Face cache.
 
 ```
-python ner_extract.py
+python -m search_algorithms.ner_extract
 ```
 
 Settings (model, dataset, number of articles, confidence threshold) have defaults in the
