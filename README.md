@@ -160,6 +160,25 @@ search-benchmark
 This times both algorithms on the synthetic worst-case datasets and writes
 `results/benchmark.csv`. Stardog is not needed for this run.
 
+### 6. Run the interactive visualization
+
+Install the project and optional demo dependency:
+
+```powershell
+pip install -e ".[demo]"
+```
+
+Start Streamlit:
+
+```powershell
+search-app
+```
+
+The visualizer shows linear and binary search comparisons step by step. It can
+use synthetic numbers or the entity list in `data/entities.csv`. The animation
+uses deliberate delays and is separate from benchmark timing, so it does not
+change measurements stored in `results/benchmark.csv`.
+
 ## The algorithms
 
 Both functions return a tuple `(index, comparisons)`. The index is `-1` when the
