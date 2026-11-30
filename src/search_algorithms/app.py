@@ -87,7 +87,7 @@ def render_binary(items, states, step_index):
 
 
 def main():
-    st.set_page_config(page_title="Search Visualizer", page_icon="?", layout="wide")
+    st.set_page_config(page_title="Search Visualizer", page_icon="🔍", layout="wide")
     st.markdown(
         """
         <style>
