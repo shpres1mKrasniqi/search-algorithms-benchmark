@@ -18,23 +18,22 @@ University project for Advanced Programming / Data Structures and Algorithms.
 9. [Team workflow](#team-workflow)
 10. [Troubleshooting](#troubleshooting)
 
-Detailed project, data-flow, and reporting documentation is available in
-[PROJECT_DOCUMENTATION.md](PROJECT_DOCUMENTATION.md).
-
 ## Project status
 
 | Component | File | Status |
 |---|---|---|
 | Linear search (with `verbose`) | `src/search_algorithms/linear_search.py` | Done |
 | Binary search (with `verbose`) | `src/search_algorithms/binary_search.py` | Done |
-| Tests for both algorithms | `tests/` | Done (28 tests) |
+| Tests (algorithms, NER, plots, visualization, KG loader) | `tests/` | Done (43 tests) |
 | Benchmark data preparation | `src/search_algorithms/prepare_data.py` | Done |
 | Demo | `src/search_algorithms/main.py` | Done |
 | Named Entity Recognition (Hugging Face) | `src/search_algorithms/ner_extract.py` | Done |
-| Knowledge graph loading (Stardog) | `src/search_algorithms/kg_loader.py` | Implemented, credential test pending |
+| Knowledge graph loading (Stardog) | `src/search_algorithms/kg_loader.py` | Done (verified against Stardog Cloud) |
 | Synthetic benchmark | `src/search_algorithms/benchmark.py` | Done |
-| Knowledge graph benchmark | `src/search_algorithms/benchmark.py` | Implemented, data pending |
+| Knowledge graph benchmark | `src/search_algorithms/benchmark.py` | Done (sizes 500 / 1,000 / 2,000) |
 | Plots | `src/search_algorithms/plot_results.py` | Done |
+| Interactive visualization (Streamlit) | `src/search_algorithms/app.py` | Done |
+| Written report | `docs/report/report.md` | Draft |
 
 This table is updated whenever a component is merged.
 
@@ -93,7 +92,9 @@ Dependencies (`requirements.txt`):
 | `matplotlib` | Plots |
 | `transformers`, `torch` | Named Entity Recognition |
 | `datasets` | Loading the public AG News dataset |
-| `pystardog` | Talking to Stardog (planned) |
+| `pystardog` | Talking to Stardog |
+| `python-dotenv` | Reading credentials from `.env` |
+| `streamlit` | The interactive visualization |
 
 ## Running the code
 
@@ -115,7 +116,9 @@ It enables `verbose=True`, so each step is printed in the terminal.
 pytest
 ```
 
-The existing 28 tests cover the algorithms and NER helpers.
+The tests cover the algorithms, the NER helpers, the plots, the step-by-step
+visualization data and the Stardog triple builders. None of them needs internet
+access or a Stardog connection.
 
 ### 3. Test NER on three articles
 
@@ -179,6 +182,42 @@ use synthetic numbers or the entity list in `data/entities.csv`. The animation
 uses deliberate delays and is separate from benchmark timing, so it does not
 change measurements stored in `results/benchmark.csv`.
 
+`search-app` starts Streamlit in headless mode, so it does not open a browser by
+itself. Open <http://localhost:8501> yourself, or start it with
+`streamlit run src/search_algorithms/app.py`, which opens the browser
+automatically. Stop it with `Ctrl+C`.
+
+For the live animation use small lists (64 elements or fewer). A target that is
+not in a list of 2,000 entities makes linear search take 2,000 animated steps.
+
+### 7. Load the knowledge graph into Stardog
+
+Needs a filled-in `.env` (see [Stardog configuration](#stardog-configuration)).
+Check the connection first, then load:
+
+```
+search-stardog-check
+search-kg
+```
+
+`search-kg` runs the NER step, turns every entity into two triples (its type and
+its label), **clears the database**, loads the triples, reads the labels back with
+one SPARQL query and rewrites `data/entities.csv`. Use `NUM_ARTICLES=2000` for the
+full list (about 2 minutes). Running `search-stardog-check` afterwards should show
+one `rdf:type` triple per (name, type) pair plus one `rdfs:label` triple per unique
+name, for example 4,273 triples for 2,147 pairs and 2,126 unique names.
+
+### 8. Create the plots
+
+```
+search-plots
+```
+
+Writes `results/time_vs_n.png` (regular and log-log) and `results/comparisons_vs_n.png`
+(with the reference curves n and log2(n)) from `results/benchmark.csv`.
+
+Recommended order for a full run: `search-kg`, `search-benchmark`, `search-plots`.
+
 ## The algorithms
 
 Both functions return a tuple `(index, comparisons)`. The index is `-1` when the
@@ -211,8 +250,10 @@ search-algorithms-benchmark/
 │       ├── kg_loader.py         Stardog loading and SPARQL export
 │       ├── benchmark.py         Timing and comparison measurements
 │       ├── plot_results.py      Benchmark plot generation
+│       ├── app.py               Streamlit visualization (search-app)
+│       ├── search_visualization.py  Step data for the visualization
 │       └── check_stardog_connection.py
-├── tests/               Algorithm and NER tests
+├── tests/               Algorithm, NER, plot, visualization and KG loader tests
 ├── data/                Extracted entity input
 ├── results/             Benchmark CSV and generated plots
 ├── docs/
@@ -223,7 +264,7 @@ search-algorithms-benchmark/
 └── README.md
 ```
 
-## Planned benchmark
+## Benchmark design
 
 Two scenarios, both searching for a target that does not exist (the worst case):
 
@@ -240,9 +281,9 @@ columns `dataset, algorithm, n, time_ms, comparisons`.
 ## Credentials
 
 Stardog credentials must never be written in Python files or committed to Git.
-They will be read from environment variables or a local `.env` file, which is
-already listed in `.gitignore`. Exact variable names will be documented here when
-`search_algorithms.kg_loader` is implemented.
+They are read from a local `.env` file, which is listed in `.gitignore`. The
+variable names are documented in `.env.example` and in
+[Stardog configuration](#stardog-configuration).
 
 ## Team workflow
 
@@ -266,6 +307,17 @@ Set-ExecutionPolicy -Scope CurrentUser RemoteSigned
 **`pytest` or `pip` is not found**
 The virtual environment is not active. Activate it (see Setup) and check that
 `(.venv)` appears in your prompt.
+
+**`search-demo` (or another `search-...` command) is not recognized**
+The project is not installed in the active environment. Run
+`python -m pip install -e ".[demo]"` with `(.venv)` active. `python -m pip`
+makes sure the package goes into the active environment.
+
+**`StardogException: [403] ... User does not have read permissions for the index`**
+The login works, but the Stardog user has no permission on the database. In the
+Stardog Cloud security settings add an explicit permission for the user:
+action `ALL`, resource type `db`, resource `search-algorithms-benchmark`. `ALL`
+is needed because `search-kg` clears the database before loading.
 
 **`pip install` takes very long**
 `torch` is several hundred MB. This is normal on the first install.
